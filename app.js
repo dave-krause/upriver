@@ -7,13 +7,42 @@ function feetAbove(g) {
 }
 
 function describe(g) {
-  if (g.height === g.minor) {
-    return `At ${g.time}, ${g.name}: ${g.height} ft, at flood stage`;
-  } else if (g.height > g.minor) {
-    return `At ${g.time}, ${g.name}: ${g.height} ft, ${feetAbove(g)} ft above flood stage`;
-  } else {
-    return `At ${g.time}, ${g.name}: ${g.height} ft, ${feetBelow(g)} ft below flood stage`;
+  if (isMissing(g)) {
+    return `${g.name}: no reading`;
   }
+
+  let time = formatTime(g.time);
+  if (isStale(g, new Date())) {
+    time = `${time} (stale)`;
+  }
+  if (g.height === g.minor) {
+    return `At ${time}, ${g.name}: ${g.height} ft, at flood stage`;
+  } else if (g.height > g.minor) {
+    return `At ${time}, ${g.name}: ${g.height} ft, ${feetAbove(g)} ft above flood stage`;
+  } else {
+    return `At ${time}, ${g.name}: ${g.height} ft, ${feetBelow(g)} ft below flood stage`;
+  }
+}
+
+function formatTime(time) {
+  return new Date(time).toLocaleString("en-US", {
+    timeZone: "America/New_York",
+    weekday: "short",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+
+function isMissing(g) {
+  return g.height === null || g.height <= -999;
+}
+
+function hoursOld(g, now) {
+  return (now - new Date(g.time)) / (1000 * 60 * 60);
+}
+
+function isStale(g, now) {
+  return hoursOld(g, now) > 2;
 }
 
 const spot = document.querySelector("#trenton");
