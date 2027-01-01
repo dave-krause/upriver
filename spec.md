@@ -46,8 +46,6 @@ checking. Keep the gauge list in one file so it is easy to change.
 - My estimate is labeled as an estimate. The NWS forecast always appears with it.
 - A reading over 2 hours old is marked stale and never shown as steady.
 - A missing gauge stays visible as missing.
-- Always state: not a flood warning, follow NWS alerts. Local rain and
-  tributaries can raise the river downstream first.
 
 ## Data
 - https://api.water.noaa.gov/nwps/v1/gauges/{id}
