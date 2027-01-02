@@ -45,16 +45,15 @@ function isStale(g, now) {
   return hoursOld(g, now) > 2;
 }
 
-const spot = document.querySelector("#trenton");
+const list = document.querySelector("#gauges");
 
-const url = "https://api.water.noaa.gov/nwps/v1/gauges/tren4";
-
-async function loadGauge() {
+async function loadGauge(info, spot) {
+  const url = `https://api.water.noaa.gov/nwps/v1/gauges/${info.id}`;
   const response = await fetch(url);
   const data = await response.json();
 
   const gauge = {
-    name: "Trenton",
+    name: info.name,
     height: data.status.observed.primary,
     minor: data.flood.categories.minor.stage,
     time: data.status.observed.validTime
@@ -62,7 +61,13 @@ async function loadGauge() {
   spot.textContent = describe(gauge);
 }
 
-loadGauge().catch(error => {
-  console.error(error);
-  spot.textContent = "Trenton: could not load a reading";
-});
+for (const info of gauges) {
+  const spot = document.createElement("li");
+  spot.textContent = `${info.name}: loading...`;
+  list.append(spot);
+
+  loadGauge(info, spot).catch(error => {
+    console.error(error);
+    spot.textContent = `${info.name}: could not load a reading`;
+  });
+}
