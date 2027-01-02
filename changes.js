@@ -29,3 +29,13 @@ function changeOver(readings, hours) {
   }
   return latest.height - earlier.height;
 }
+
+function formatChange(change) {
+  if (change === null) {
+    return "no data"
+  } else if (change > 0) {
+    return `+${change.toFixed(2)} ft`
+  } else {
+    return `${change.toFixed(2)} ft`
+  }
+}

@@ -46,28 +46,55 @@ function isStale(g, now) {
 }
 
 const list = document.querySelector("#gauges");
+const api = "https://api.water.noaa.gov/nwps/v1/gauges";
 
-async function loadGauge(info, spot) {
-  const url = `https://api.water.noaa.gov/nwps/v1/gauges/${info.id}`;
-  const response = await fetch(url);
+function addRow(info) {
+  const row = document.createElement("li");
+  row.innerHTML = `
+    <h2>${info.name}</h2>
+    <p class="now">Loading...</p>
+    <p class="changes">Loading changes...</p>
+    <svg viewBox="0 -2 300 84" width="300" role="img" aria-label="${info.name}, last 3 days">
+      <polyline fill="none" stroke="#2a78d6" stroke-width="2" />
+    </svg>`;
+  list.append(row);
+  return row;
+}
+
+async function loadGauge(info, row) {
+  const response = await fetch(`${api}/${info.id}`);
   const data = await response.json();
-
   const gauge = {
     name: info.name,
     height: data.status.observed.primary,
     minor: data.flood.categories.minor.stage,
     time: data.status.observed.validTime
   };
-  spot.textContent = describe(gauge);
+  row.querySelector(".now").textContent = describe(gauge);
+}
+
+async function loadHistory(info, row) {
+  const response = await fetch(`${api}/${info.id}/stageflow/observed`);
+  const history = await response.json();
+  const readings = cleanReadings(history.data);
+
+  const [one, six, day] = [1, 6, 24].map(h => formatChange(changeOver(readings, h)));
+  row.querySelector(".changes").textContent = `1h: ${one}, 6h: ${six}, 24h: ${day}`;
+
+  const last = readings[readings.length - 1];
+  const recent = readings.filter(r => r.time >= last.time - 3 * 24 * 60 * 60 * 1000);
+  row.querySelector("polyline").setAttribute("points", trendPoints(recent, 300, 80));
 }
 
 for (const info of gauges) {
-  const spot = document.createElement("li");
-  spot.textContent = `${info.name}: loading...`;
-  list.append(spot);
+  const row = addRow(info);
 
-  loadGauge(info, spot).catch(error => {
+  loadGauge(info, row).catch(error => {
     console.error(error);
-    spot.textContent = `${info.name}: could not load a reading`;
+    row.querySelector(".now").textContent = "Could not load a reading";
+  });
+  loadHistory(info, row).catch(error => {
+    console.error(error);
+    row.querySelector(".changes").textContent = "Could not load changes";
   });
 }
